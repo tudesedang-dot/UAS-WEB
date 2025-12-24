@@ -63,22 +63,73 @@
             </p>
         </div>
 
-        <!-- Simple Filter -->
-        <div class="mb-12 bg-gray-50 rounded-2xl p-6">
-            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
-                <div class="flex-1 w-full">
-                    <form method="GET" action="{{ route('cars.index') }}" class="flex gap-2">
+        <!-- Advanced Filter -->
+        <div class="mb-12 glass-effect rounded-2xl p-6 shadow-xl border-white/5">
+            <form method="GET" action="{{ route('cars.index') }}" class="space-y-6">
+                <div class="flex flex-col lg:flex-row gap-4">
+                    <!-- Search -->
+                    <div class="relative flex-1">
+                        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-white/40">
+                            <i class="fas fa-search"></i>
+                        </div>
                         <input type="text" 
                                name="search" 
                                value="{{ request('search') }}"
-                               placeholder="Search brand, model, or feature..." 
-                               class="flex-1 px-6 py-4 border-0 rounded-xl focus:ring-2 focus:ring-purple-500 bg-white shadow-sm">
-                        <button type="submit" class="bg-purple-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-purple-700 transition duration-300">
-                            <i class="fas fa-search"></i>
-                        </button>
-                    </form>
+                               placeholder="Search brand, model, or description..." 
+                               class="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-4 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                    </div>
+                    
+                    <!-- Submit -->
+                    <button type="submit" class="bg-white text-purple-600 px-8 py-4 rounded-xl font-bold hover:shadow-xl hover:-translate-y-0.5 transition duration-300">
+                        Apply Filters
+                    </button>
+                    <a href="{{ route('cars.index') }}" class="bg-white/10 text-white px-8 py-4 rounded-xl font-bold hover:bg-white/20 transition duration-300 text-center">
+                        Reset
+                    </a>
                 </div>
-            </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Brand -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-semibold text-white/60 uppercase tracking-wider ml-1">Brand</label>
+                        <select name="brand" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition [&>option]:text-black">
+                            <option value="all">All Brands</option>
+                            @foreach($brands as $brand)
+                                <option value="{{ $brand }}" {{ request('brand') == $brand ? 'selected' : '' }}>{{ $brand }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Type -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-semibold text-white/60 uppercase tracking-wider ml-1">Vehicle Type</label>
+                        <select name="type" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition [&>option]:text-black">
+                            <option value="all">All Types</option>
+                            @foreach($types as $type)
+                                <option value="{{ $type }}" {{ request('type') == $type ? 'selected' : '' }}>{{ ucfirst($type) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Fuel -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-semibold text-white/60 uppercase tracking-wider ml-1">Fuel</label>
+                        <select name="fuel" class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition [&>option]:text-black">
+                            <option value="all">Any Fuel</option>
+                            @foreach($fuels as $fuel)
+                                <option value="{{ $fuel }}" {{ request('fuel') == $fuel ? 'selected' : '' }}>{{ ucfirst($fuel) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <!-- Max Price -->
+                    <div class="space-y-2">
+                        <label class="text-xs font-semibold text-white/60 uppercase tracking-wider ml-1">Max Price (IDR)</label>
+                        <input type="number" name="max_price" value="{{ request('max_price') }}" placeholder="e.g. 5000000000"
+                               class="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-purple-500 transition">
+                    </div>
+                </div>
+            </form>
         </div>
 
         <!-- Cars Grid -->

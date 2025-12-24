@@ -62,15 +62,68 @@
                 </div>
 
                 <!-- CTA Button -->
-                <a href="#contact" class="bg-white text-purple-600 px-6 py-3 rounded-xl font-semibold hover:shadow-2xl transition duration-300">
-                    <i class="fas fa-calendar-check mr-2"></i>Book Test Drive
-                </a>
+                <!-- CTA Button / Auth -->
+                @auth
+                    <div class="flex items-center space-x-4">
+                        <span class="text-white/80 text-sm">Hi, {{ Auth::user()->name }}</span>
+                        <a href="{{ route('admin.cars.create') }}" class="text-white hover:text-purple-300 transition" title="Add Car">
+                            <i class="fas fa-plus-circle text-xl"></i>
+                        </a>
+                        <form action="{{ route('logout') }}" method="POST" class="inline">
+                            @csrf
+                            <button type="submit" class="bg-red-500/20 hover:bg-red-500/40 text-red-100 px-4 py-2 rounded-lg transition duration-300 text-sm font-medium">
+                                <i class="fas fa-sign-out-alt mr-1"></i> Logout
+                            </button>
+                        </form>
+                    </div>
+                @else
+                    <a href="{{ route('login') }}" class="bg-white text-purple-600 px-6 py-2 rounded-xl font-semibold hover:shadow-lg hover:-translate-y-0.5 transition duration-300 text-sm">
+                        <i class="fas fa-user-lock mr-2"></i>Admin Login
+                    </a>
+                @endauth
             </div>
         </div>
     </nav>
 
     <!-- Main Content -->
     <main>
+        <!-- Flash Messages -->
+        @if(session('success'))
+            <div id="toast-success" class="fixed top-24 right-5 z-[100] transform transition-all duration-500 translate-x-full">
+                <div class="glass-effect bg-green-500/20 border-green-500/50 px-6 py-4 rounded-2xl shadow-2xl flex items-center space-x-3 text-white">
+                    <i class="fas fa-check-circle text-green-400 text-xl"></i>
+                    <span class="font-medium">{{ session('success') }}</span>
+                </div>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const toast = document.getElementById('toast-success');
+                    toast.classList.remove('translate-x-full');
+                    setTimeout(() => {
+                        toast.classList.add('translate-x-full');
+                    }, 3000);
+                }, 100);
+            </script>
+        @endif
+
+        @if(session('error'))
+            <div id="toast-error" class="fixed top-24 right-5 z-[100] transform transition-all duration-500 translate-x-full">
+                <div class="glass-effect bg-red-500/20 border-red-500/50 px-6 py-4 rounded-2xl shadow-2xl flex items-center space-x-3 text-white">
+                    <i class="fas fa-exclamation-circle text-red-400 text-xl"></i>
+                    <span class="font-medium">{{ session('error') }}</span>
+                </div>
+            </div>
+            <script>
+                setTimeout(() => {
+                    const toast = document.getElementById('toast-error');
+                    toast.classList.remove('translate-x-full');
+                    setTimeout(() => {
+                        toast.classList.add('translate-x-full');
+                    }, 5000);
+                }, 100);
+            </script>
+        @endif
+
         @yield('content')
     </main>
 

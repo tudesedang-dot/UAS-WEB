@@ -9,82 +9,66 @@ class CarController extends Controller
 {
     public function index(Request $request)
     {
-        $cars = Car::all();
+        $query = Car::query();
         
-        // Apply filters
-        $cars = $this->applyFilters($cars, $request);
+        // Brand filter
+        if ($request->has('brand') && $request->brand != 'all') {
+            $query->where('brand', $request->brand);
+        }
         
-        $brands = Car::getBrands();
-        $types = Car::getTypes();
-        $fuels = Car::getFuels();
-        $transmissions = Car::getTransmissions();
+        // Type filter
+        if ($request->has('type') && $request->type != 'all') {
+            $query->where('type', $request->type);
+        }
+        
+        // Fuel filter
+        if ($request->has('fuel') && $request->fuel != 'all') {
+            $query->where('fuel', $request->fuel);
+        }
+        
+        // Transmission filter
+        if ($request->has('transmission') && $request->transmission != 'all') {
+            $query->where('transmission', $request->transmission);
+        }
+        
+        // Max price filter
+        if ($request->has('max_price') && $request->max_price) {
+            $query->where('price', '<=', $request->max_price);
+        }
+        
+        // Search filter
+        if ($request->has('search') && $request->search) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('brand', 'like', "%{$search}%")
+                  ->orWhere('model', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+        
+        $cars = $query->get();
+        
+        // Get filter options from DB
+        $brands = Car::distinct()->orderBy('brand')->pluck('brand');
+        $types = ['sports', 'super', 'coupe', 'suv', 'electric', 'hybrid'];
+        $fuels = ['petrol', 'diesel', 'electric', 'hybrid'];
+        $transmissions = ['manual', 'automatic'];
         
         return view('cars.index', compact('cars', 'brands', 'types', 'fuels', 'transmissions'));
     }
     
     public function show($id)
     {
-        $car = Car::find($id);
-        
-        if (!$car) {
-            abort(404);
-        }
+        $car = Car::findOrFail($id);
         
         // Get related cars (same brand)
-        $relatedCars = array_filter(Car::all(), function($relatedCar) use ($car) {
-            return $relatedCar['brand'] === $car['brand'] && $relatedCar['id'] !== $car['id'];
-        });
+        $relatedCars = Car::where('brand', $car->brand)
+            ->where('id', '!=', $car->id)
+            ->limit(3)
+            ->get();
         
         return view('cars.show', compact('car', 'relatedCars'));
     }
-    
-    private function applyFilters($cars, $request)
-    {
-        // Brand filter
-        if ($request->has('brand') && $request->brand != 'all') {
-            $cars = array_filter($cars, function($car) use ($request) {
-                return $car['brand'] == $request->brand;
-            });
-        }
-        
-        // Type filter
-        if ($request->has('type') && $request->type != 'all') {
-            $cars = array_filter($cars, function($car) use ($request) {
-                return $car['type'] == $request->type;
-            });
-        }
-        
-        // Fuel filter
-        if ($request->has('fuel') && $request->fuel != 'all') {
-            $cars = array_filter($cars, function($car) use ($request) {
-                return $car['fuel'] == $request->fuel;
-            });
-        }
-        
-        // Transmission filter
-        if ($request->has('transmission') && $request->transmission != 'all') {
-            $cars = array_filter($cars, function($car) use ($request) {
-                return $car['transmission'] == $request->transmission;
-            });
-        }
-        
-        // Max price filter
-        if ($request->has('max_price') && $request->max_price) {
-            $cars = array_filter($cars, function($car) use ($request) {
-                return $car['price'] <= $request->max_price;
-            });
-        }
-        
-        // Search filter
-        if ($request->has('search') && $request->search) {
-            $search = strtolower($request->search);
-            $cars = array_filter($cars, function($car) use ($search) {
-                return str_contains(strtolower($car['brand']), $search) ||
-                       str_contains(strtolower($car['model']), $search) ||
-                       str_contains(strtolower($car['description']), $search);
-            });
-        }
-        
-        return $cars;
-    }
+
+    // Removed applyFilters as it is integrated into index
 }
